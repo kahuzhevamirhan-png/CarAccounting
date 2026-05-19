@@ -93,7 +93,6 @@
             this.label1.Size = new System.Drawing.Size(49, 16);
             this.label1.TabIndex = 5;
             this.label1.Text = "Марка";
-            this.label1.Click += new System.EventHandler(this.label1_Click);
             // 
             // label2
             // 
@@ -130,6 +129,7 @@
             this.btnAdd.TabIndex = 9;
             this.btnAdd.Text = "Добавить";
             this.btnAdd.UseVisualStyleBackColor = true;
+            this.btnAdd.Click += new System.EventHandler(this.btnAdd_Click);
             // 
             // btnEdit
             // 
@@ -139,6 +139,7 @@
             this.btnEdit.TabIndex = 10;
             this.btnEdit.Text = "Редактировать";
             this.btnEdit.UseVisualStyleBackColor = true;
+            this.btnEdit.Click += new System.EventHandler(this.btnEdit_Click);
             // 
             // btnDelete
             // 
@@ -148,6 +149,7 @@
             this.btnDelete.TabIndex = 11;
             this.btnDelete.Text = "Удалить";
             this.btnDelete.UseVisualStyleBackColor = true;
+            this.btnDelete.Click += new System.EventHandler(this.btnDelete_Click);
             // 
             // txtSearch
             // 
@@ -164,7 +166,6 @@
             this.label5.Size = new System.Drawing.Size(47, 16);
             this.label5.TabIndex = 13;
             this.label5.Text = "Поиск";
-            this.label5.Click += new System.EventHandler(this.label5_Click);
             // 
             // cmbSort
             // 
@@ -209,7 +210,6 @@
             this.Controls.Add(this.dgvCars);
             this.Name = "Form1";
             this.Text = "Form1";
-            this.Load += new System.EventHandler(this.Form1_Load);
             ((System.ComponentModel.ISupportInitialize)(this.dgvCars)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();

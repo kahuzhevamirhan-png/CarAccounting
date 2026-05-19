@@ -1,25 +1,23 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace CarAccounting
 {
     public partial class Form1 : Form
     {
-        // База данных в оперативной памяти
         private List<Car> cars = new List<Car>();
         private BindingSource bindingSource = new BindingSource();
 
         public Form1()
         {
             InitializeComponent();
-
-            // Связываем таблицу с нашим списком
             bindingSource.DataSource = cars;
             dgvCars.DataSource = bindingSource;
         }
 
-        // --- КНОПКА ДОБАВИТЬ ---
+        // --- КНОПКИ CRUD ---
         private void btnAdd_Click(object sender, EventArgs e)
         {
             try
@@ -28,14 +26,13 @@ namespace CarAccounting
                 {
                     Brand = txtBrand.Text,
                     Model = txtModel.Text,
-                    Year = int.Parse(txtYear.Text),     // Превращаем текст в число
-                    Price = decimal.Parse(txtPrice.Text) // Превращаем текст в число
+                    Year = int.Parse(txtYear.Text),
+                    Price = decimal.Parse(txtPrice.Text)
                 };
 
                 cars.Add(car);
-                UpdateGrid();
+                ApplyFiltersAndSort(); // Теперь при добавлении сразу применяется сортировка
 
-                // Очищаем поля после добавления
                 txtBrand.Clear(); txtModel.Clear(); txtYear.Clear(); txtPrice.Clear();
             }
             catch (FormatException)
@@ -44,21 +41,19 @@ namespace CarAccounting
             }
         }
 
-        // --- КНОПКА РЕДАКТИРОВАТЬ ---
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            if (dgvCars.CurrentRow != null) // Проверяем, что в таблице выбрана строка
+            if (dgvCars.CurrentRow != null)
             {
                 try
                 {
                     var car = (Car)dgvCars.CurrentRow.DataBoundItem;
-
                     car.Brand = txtBrand.Text;
                     car.Model = txtModel.Text;
                     car.Year = int.Parse(txtYear.Text);
                     car.Price = decimal.Parse(txtPrice.Text);
 
-                    UpdateGrid();
+                    ApplyFiltersAndSort();
                 }
                 catch (FormatException)
                 {
@@ -67,21 +62,52 @@ namespace CarAccounting
             }
         }
 
-        // --- КНОПКА УДАЛИТЬ ---
         private void btnDelete_Click(object sender, EventArgs e)
         {
             if (dgvCars.CurrentRow != null)
             {
                 var car = (Car)dgvCars.CurrentRow.DataBoundItem;
                 cars.Remove(car);
-                UpdateGrid();
+                ApplyFiltersAndSort();
             }
         }
 
-        // Метод для обновления таблицы
-        private void UpdateGrid()
+        // --- ПОИСК И СОРТИРОВКА (ЭТАП 5) ---
+
+        private void ApplyFiltersAndSort()
         {
+            var query = cars.AsQueryable();
+
+            // 1. Поиск (по марке или модели)
+            string searchText = txtSearch.Text.ToLower();
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                query = query.Where(c => c.Brand.ToLower().Contains(searchText) || c.Model.ToLower().Contains(searchText));
+            }
+
+            // 2. Сортировка по цене
+            if (cmbSort.SelectedIndex == 0) // Сначала дешевые
+            {
+                query = query.OrderBy(c => c.Price);
+            }
+            else if (cmbSort.SelectedIndex == 1) // Сначала дорогие
+            {
+                query = query.OrderByDescending(c => c.Price);
+            }
+
+            // Обновляем таблицу с учетом фильтров
+            bindingSource.DataSource = query.ToList();
             bindingSource.ResetBindings(false);
+        }
+
+        private void txtSearch_TextChanged(object sender, EventArgs e)
+        {
+            ApplyFiltersAndSort();
+        }
+
+        private void cmbSort_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            ApplyFiltersAndSort();
         }
     }
 }

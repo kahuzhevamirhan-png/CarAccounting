@@ -66,9 +66,20 @@ namespace CarAccounting
         {
             if (dgvCars.CurrentRow != null)
             {
-                var car = (Car)dgvCars.CurrentRow.DataBoundItem;
-                cars.Remove(car);
-                ApplyFiltersAndSort();
+                // Спрашиваем пользователя
+                DialogResult dialogResult = MessageBox.Show(
+                    "Вы уверены, что хотите удалить выбранный автомобиль?",
+                    "Подтверждение удаления",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+
+                // Если нажал "Да" (Yes) - удаляем
+                if (dialogResult == DialogResult.Yes)
+                {
+                    var car = (Car)dgvCars.CurrentRow.DataBoundItem;
+                    cars.Remove(car);
+                    ApplyFiltersAndSort();
+                }
             }
         }
 
